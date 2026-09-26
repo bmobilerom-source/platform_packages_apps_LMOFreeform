@@ -24,9 +24,9 @@ fun UserManager.getSidebarFilteredUsers(): List<SidebarUserInfo> {
 
 fun UserManager.isSidebarUserAllowed(userInfo: UserInfo): Boolean {
     val myUserId = UserHandle.myUserId()
-    // must be either current user, or current user's parallel space or unlocked profile
+    // Current user or an unlocked profile of this user.
+    // parallelParentId is A16/LMO-only and is not on UserInfo here.
     return userInfo.id == myUserId ||
-        userInfo.parallelParentId == myUserId ||
         (userInfo.profileGroupId == myUserId && !isQuietModeEnabled(userInfo.userHandle))
 }
 
