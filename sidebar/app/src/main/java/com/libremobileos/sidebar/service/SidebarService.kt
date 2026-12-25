@@ -19,6 +19,7 @@ import android.view.WindowManager
 import android.view.WindowManager.LayoutParams
 import android.widget.Toast
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.lifecycle.Lifecycle
 import com.android.internal.policy.SystemBarUtils
 import com.libremobileos.sidebar.R
 import com.libremobileos.sidebar.app.SidebarApplication
@@ -112,13 +113,7 @@ class SidebarService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         iActivityManager.registerUserSwitchObserver(userSwitchObserver, TAG)
         serviceStarted = true
 
-        sidebarView = SidebarView(this@SidebarService, viewModel, object : SidebarView.Callback {
-            override fun onRemove() {
-                logger.d("sidebar view removed")
-                if (isShowingSidebar && showSideline) animateShowSideline()
-                isShowingSidebar = false
-            }
-        })
+        sidebarView = createSidebarView()
         isShowingSidebar = false
         showSideline = sharedPrefs.getBoolean(SIDELINE, false)
         logger.d("screenWidth=$screenWidth screenHeight=$screenHeight showSideline=$showSideline")
@@ -169,9 +164,22 @@ class SidebarService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
     override fun showSidebar() {
         logger.d("showSidebar")
+        if (sidebarView.lifecycle.currentState == Lifecycle.State.DESTROYED) {
+            sidebarView = createSidebarView()
+        }
         sidebarView.showView()
         isShowingSidebar = true
         animateHideSideline()
+    }
+
+    private fun createSidebarView(): SidebarView {
+        return SidebarView(this@SidebarService, viewModel, object : SidebarView.Callback {
+            override fun onRemove() {
+                logger.d("sidebar view removed")
+                if (isShowingSidebar && showSideline) animateShowSideline()
+                isShowingSidebar = false
+            }
+        })
     }
 
     override fun beginMoveSideline() {

@@ -80,8 +80,15 @@ class SidebarView(
 
     @SuppressLint("ClickableViewAccessibility")
     fun showView() {
+        if (lifecycle.currentState == Lifecycle.State.DESTROYED) {
+            logger.w("showView: lifecycle DESTROYED, caller must create a new SidebarView")
+            return
+        }
         if (isShowing) return
 
+        if (lifecycle.currentState == Lifecycle.State.INITIALIZED) {
+            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
+        }
         initComposeView()
 
         layoutParams.apply {
@@ -172,7 +179,6 @@ class SidebarView(
     }
 
     private fun initComposeView() {
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
         composeView = ComposeView(context).apply {
             setViewTreeLifecycleOwner(this@SidebarView)
             setViewTreeSavedStateRegistryOwner(this@SidebarView)
