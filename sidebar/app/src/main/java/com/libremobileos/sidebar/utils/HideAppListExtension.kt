@@ -26,7 +26,15 @@ fun Context.getSidebarHiddenPackages(): Set<String> {
         .toSet()
 }
 
+private val SIDEBAR_HIDE_PROTECTED = setOf(
+    "com.android.webview",
+    "com.google.android.webview",
+    "com.android.chrome",
+    "org.chromium.webview_shell",
+)
+
 fun Context.isSidebarPackageHidden(packageName: String?): Boolean {
     if (packageName.isNullOrEmpty()) return false
+    if (SIDEBAR_HIDE_PROTECTED.contains(packageName)) return false
     return getSidebarHiddenPackages().contains(packageName)
 }
